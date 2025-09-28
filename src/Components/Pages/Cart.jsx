@@ -5,12 +5,15 @@ import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { useApp } from '../../Contexts/AppContext';
 import { useToast } from '../../hooks/use-toast';
+import Invoice from './Invoice';
+import { useState } from 'react';
 
 const Cart = () => {
+  const [showInvoice, setShowInvoice] = useState(false);
+
   const { state, dispatch } = useApp();
   const { toast } = useToast();
   const navigate = useNavigate();
-
   const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const taxRate = 0.08;
   const tax = subtotal * taxRate;
@@ -153,16 +156,30 @@ const Cart = () => {
                   <span>Total</span>
                   <span className="text-green-600">${total.toFixed(2)}</span>
                 </div>
-                <Button onClick={handleCheckout} className="w-full btn-primary mt-6 bg-blue-500" size="lg">
-                  Proceed to Checkout
-                </Button>
+
+                <Button
+                    onClick={() => setShowInvoice(true)}
+                    className="w-full btn-primary bg-blue-500"
+                    size="lg"
+                  >
+                    Proceed to Checkout
+                  </Button>
+                  {/* {showInvoice && (
+                    <Checkout
+                      cartItems={cartItems}
+                      subtotal={subtotal}
+                      total={total}
+                      onClose={() => setShowInvoice(false)}
+                    />
+                  )} */}
+
                 <Link to="/shop">
                   <Button variant="outline" className="w-full" size="lg">
                     Continue Shopping
                   </Button>
                 </Link>
                 <div className="text-xs text-muted-foreground text-center pt-4">
-                  <p>🔒 Secure checkout guaranteed</p>
+                  <p>Secure checkout guaranteed</p>
                   <p>Your information is protected</p>
                 </div>
               </CardContent>
@@ -170,6 +187,26 @@ const Cart = () => {
           </div>
         </div>
       </div>
+
+      {/* Modal Overlay for Invoice */}
+      {showInvoice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop with semi-transparent overlay */}
+          <div 
+            className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
+            onClick={() => setShowInvoice(false)}
+          />
+          
+          {/* Modal Content */}
+          <div className="relative z-10 max-w-4xl max-h-[90vh] overflow-auto">
+            <Invoice
+              cartItems={state.cart}
+              total={subtotal}
+              onClose={() => setShowInvoice(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
